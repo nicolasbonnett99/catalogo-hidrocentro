@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Lista de precios 2026 · Hidrocentro Lima · Distribuidores</title>
+<title>Lista de precios 2027 · Hidrocentro Lima · Distribuidores</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -142,13 +142,13 @@ footer a{color:#fff}
 </style>
 </head>
 <body>
-<div class="proto">Lista de precios 2026 · exclusiva para distribuidores · 551 productos con fotos y fichas técnicas<span id="visitas" style="display:none"> · 👁 <b id="vn"></b> visitas</span></div>
+<div class="proto">Lista de precios 2027 · exclusiva para distribuidores · 551 productos con fotos y fichas técnicas<span id="visitas" style="display:none"> · 👁 <b id="vn"></b> visitas</span></div>
 <div class="promo">🎁 Descuento por volumen: +5% en compras &gt; US$ 500 · +10% en compras &gt; US$ 3,000</div>
 <header>
  <div class="hwrap">
   <div class="logo">
    <svg width="30" height="30" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M12 5c2.5 3.2 4 5.4 4 7.4A4 4 0 0 1 8 12.4C8 10.4 9.5 8.2 12 5z" fill="#1565c0"/></svg>
-   <div><span class="full">HIDROCENTRO</span><span class="full"><small>LIMA · CATÁLOGO 2026</small></span></div>
+   <div><span class="full">HIDROCENTRO</span><span class="full"><small>LIMA · CATÁLOGO 2027</small></span></div>
   </div>
   <div class="search">
    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -158,7 +158,7 @@ footer a{color:#fff}
  </div>
 </header>
 <div class="modebar"><div class="mwrap">
- <span class="pill pub">📋 Lista de precios 2026 · precio de lista en US$, incluye IGV</span>
+ <span class="pill pub">📋 Lista de precios 2027 · precio de lista en US$, incluye IGV</span>
  <span style="color:var(--gris)">Stock actualizado al día · <b style="color:#1a3d7c">Confirma disponibilidad al enviar tu pedido</b></span>
 </div></div>
 
@@ -313,7 +313,7 @@ function renderCart(){
  else if(t.USD>500&&t.USD<=3000)nudge=`Te faltan <b>${fmt(3000.01-t.USD)}</b> para el mayor descuento por volumen (pedidos &gt; US$ 3,000).`;
  const lines=ents.map(([m,q])=>{const p=byMod(m);return `• ${q}${p.cur==='PEN'?' m²':''} × ${p.mod} — ${p.nom} (${money(p.pr,p.cur)} ${p.cur==='PEN'?'por m²':'c/u'})`}).join('\n');
  const tot=[t.USD?`${fmt(t.USD)}`:'',t.PEN?`${money(t.PEN,'PEN')} (mosaico)`:''].filter(Boolean).join(' + ');
- const msg=`Hola Hidrocentro, quiero hacer este pedido (lista de precios 2026):\n\n${lines}\n\nTotal a precio de lista: ${tot}\n\nEmpresa / RUC: \nEntrega: recojo en tienda / envío a `;
+ const msg=`Hola Hidrocentro, quiero hacer este pedido (lista de precios 2027):\n\n${lines}\n\nTotal a precio de lista: ${tot}\n\nEmpresa / RUC: \nEntrega: recojo en tienda / envío a `;
  $('sum').innerHTML=`${t.USD?`<div class="row tot"><span>Total a precio de lista</span><span>${fmt(t.USD)}</span></div>`:''}
  ${t.PEN?`<div class="row ${t.USD?'':'tot'}"><span>Mosaico (en soles)</span><span>${money(t.PEN,'PEN')}</span></div>`:''}
  ${nudge?`<div class="nudge">${nudge}</div>`:''}
