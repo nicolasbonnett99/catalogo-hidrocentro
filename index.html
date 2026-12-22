@@ -89,6 +89,10 @@ main{max-width:1180px;margin:0 auto;padding:6px 16px 120px}
 .row.tot{font-size:19px;font-weight:800;color:var(--azul);padding-top:8px}
 .nudge{background:#fff7e8;border:1px solid #fde1b0;border-radius:9px;padding:9px 11px;font-size:13px;margin:8px 0;color:#7a4a00}
 .wa{display:block;text-align:center;background:#25d366;color:#fff;font-weight:800;border-radius:11px;padding:14px;text-decoration:none;font-size:15px;margin-top:10px}
+.ases{font-size:13px;font-weight:700;color:#1a3d7c;margin-top:12px}
+.wa2{display:flex;gap:8px}.wa2 .wa{flex:1;margin-top:8px;font-size:14px;padding:12px 6px}
+.grpbar{background:#e8f8ee;color:#145a32;font-size:13px;text-align:center;padding:7px 10px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#145a32;color:#fff;padding:12px 16px;border-radius:10px;font-weight:700;z-index:90;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:90vw;text-align:center}
 .note{font-size:11.5px;color:var(--gris);margin-top:8px;line-height:1.4}
 /* modal */
 .modal{position:fixed;inset:0;display:none;place-items:center;z-index:60;background:rgba(0,0,0,.4)}
@@ -189,6 +193,11 @@ footer a{color:#fff}
 
 <script>
 const WA='51998374224';
+const ASES=[{n:'Pamela',wa:'51998374224',t:'998 374 224'},{n:'Vilma',wa:'51942047304',t:'942 047 304'}];
+const QS=new URLSearchParams(location.search);
+const GRP=(QS.get('g')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,40);
+const DIST=(QS.get('d')||'').replace(/[<>"'&`]/g,'').trim().slice(0,60);
+let LASTMSG='';
 const S='fill="none" stroke="currentColor" stroke-width="1.6"';
 const ICON={
  bomba:`<svg viewBox="0 0 24 24" ${S}><circle cx="9" cy="13" r="5"/><circle cx="9" cy="13" r="1.6"/><path d="M14 11h5v4h-5M3 19h14M17 9V6h3"/></svg>`,
@@ -297,6 +306,11 @@ function renderGrid(){
  }
  $('grid').innerHTML=html;
 }
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),4500)}
+function copyOrder(t){let ok=false;try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e){}
+ try{if(navigator.clipboard)navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}
+ toast(ok?'Pedido copiado ✅ Pégalo en tu grupo y envíalo':'Abre tu grupo y pega el pedido (mantén presionado → Pegar)')}
+(function(){if(!GRP)return;const b=document.createElement('div');b.className='grpbar';b.textContent=(DIST?`Hola ${DIST} 👋 · `:'')+'Tus pedidos van a tu grupo de atención Hidrocentro';const pr=document.querySelector('.proto');if(pr)pr.after(b)})();
 function renderCart(){
  const ents=Object.entries(cart).filter(([,q])=>q>0);
  const n=ents.reduce((s,[,q])=>s+q,0);
@@ -313,13 +327,17 @@ function renderCart(){
  else if(t.USD>500&&t.USD<=3000)nudge=`Te faltan <b>${fmt(3000.01-t.USD)}</b> para el mayor descuento por volumen (pedidos &gt; US$ 3,000).`;
  const lines=ents.map(([m,q])=>{const p=byMod(m);return `• ${q}${p.cur==='PEN'?' m²':''} × ${p.mod} — ${p.nom} (${money(p.pr,p.cur)} ${p.cur==='PEN'?'por m²':'c/u'})`}).join('\n');
  const tot=[t.USD?`${fmt(t.USD)}`:'',t.PEN?`${money(t.PEN,'PEN')} (mosaico)`:''].filter(Boolean).join(' + ');
- const msg=`Hola Hidrocentro, quiero hacer este pedido (lista de precios 2027):\n\n${lines}\n\nTotal a precio de lista: ${tot}\n\nEmpresa / RUC: \nEntrega: recojo en tienda / envío a `;
+ const msg=`${GRP&&DIST?`Pedido de: ${DIST}\n\n`:''}Hola Hidrocentro, quiero hacer este pedido (lista de precios 2027):\n\n${lines}\n\nTotal a precio de lista: ${tot}\n\nEmpresa / RUC: \nEntrega: recojo en tienda / envío a `;
  $('sum').innerHTML=`${t.USD?`<div class="row tot"><span>Total a precio de lista</span><span>${fmt(t.USD)}</span></div>`:''}
  ${t.PEN?`<div class="row ${t.USD?'':'tot'}"><span>Mosaico (en soles)</span><span>${money(t.PEN,'PEN')}</span></div>`:''}
  ${nudge?`<div class="nudge">${nudge}</div>`:''}
  <div class="nudge" style="background:#eef4ff;color:#1a3d7c">Confirma disponibilidad al enviar tu pedido.</div>
- <a class="wa" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}">Enviar pedido por WhatsApp</a>
- <div class="note">Se abre WhatsApp con el detalle listo para enviar a 998 374 224. Tu asesor confirma stock, tu precio final y la fecha de entrega.</div>`;
+ ${GRP?`<a class="wa" id="grpBtn" target="_blank" rel="noopener" href="https://chat.whatsapp.com/${GRP}">Enviar a mi grupo de atención</a>
+ <div class="note">Al tocar el botón, tu pedido se copia y se abre tu grupo de WhatsApp: mantén presionado en el chat, elige <b>Pegar</b> y envíalo. El equipo confirma stock, tu precio final y la fecha de entrega.</div>`
+ :`<div class="ases">¿Quién te atiende?</div><div class="wa2">${ASES.map(a=>`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${a.wa}?text=${encodeURIComponent(msg)}">Enviar a ${a.n}</a>`).join('')}</div>
+ <div class="note">Se abre WhatsApp con el detalle listo para enviar a tu asesora (Pamela ${ASES[0].t} · Vilma ${ASES[1].t}). Ella confirma stock, tu precio final y la fecha de entrega.</div>`}`;
+ LASTMSG=msg;
+ const gb=$('grpBtn');if(gb)gb.onclick=()=>copyOrder(LASTMSG);
 }
 function all(){renderCats();renderGrid();renderCart()}
 function change(m,d){cart[m]=Math.max(0,(cart[m]||0)+d);if(!cart[m])delete cart[m];save();renderGrid();renderCart()}
