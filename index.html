@@ -31,6 +31,14 @@ header{background:var(--azul);color:#fff;position:sticky;top:0;z-index:20;box-sh
 .linkbtn{background:none;border:0;color:var(--azul2);font-weight:600;text-decoration:underline;font-size:13px;padding:0}
 .cats{max-width:1180px;margin:0 auto;padding:14px 16px 4px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
 .cats::-webkit-scrollbar{display:none}
+.catwrap{position:relative;max-width:1180px;margin:0 auto}
+.carr{display:none}
+@media (min-width:641px){.cats{flex-wrap:wrap;overflow:visible}}
+@media (max-width:640px){
+ .carr{display:flex;align-items:center;justify-content:center;position:absolute;top:12px;width:34px;height:38px;border:0;border-radius:19px;background:var(--azul);color:#fff;font-size:24px;font-weight:700;line-height:1;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
+ .carr.l{left:4px}.carr.r{right:4px}.carr.off{display:none}
+ .cats{padding-left:42px;padding-right:42px}
+}
 .cat{border:1px solid var(--borde);background:#fff;border-radius:99px;padding:9px 15px;font-weight:600;font-size:14px;white-space:nowrap;color:#374151}
 .cat.on{background:var(--azul);border-color:var(--azul);color:#fff}
 .filters{max-width:1180px;margin:0 auto;padding:8px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -173,7 +181,7 @@ footer a{color:#fff}
  <span style="color:var(--gris)">Stock actualizado al día · <b style="color:#1a3d7c">Confirma disponibilidad al enviar tu pedido</b></span>
 </div></div>
 
-<nav class="cats" id="cats"></nav>
+<div class="catwrap"><button class="carr l" id="catL" aria-label="Ver categorías anteriores">‹</button><nav class="cats" id="cats"></nav><button class="carr r" id="catR" aria-label="Ver más categorías">›</button></div>
 <div class="filters" id="filters">
  <select id="brand"><option value="">Todas las marcas</option></select>
  <select id="sort"><option value="rel">Orden: recomendado</option><option value="asc">Precio: menor a mayor</option><option value="desc">Precio: mayor a menor</option></select>
@@ -268,6 +276,10 @@ function renderNovedades(){
  $('count').textContent='';
  $('grid').innerHTML=html;
 }
+(function(){const n=$('cats'),L=$('catL'),R=$('catR');if(!n||!L||!R)return;
+ const upd=()=>{L.classList.toggle('off',n.scrollLeft<8);R.classList.toggle('off',n.scrollLeft+n.clientWidth>=n.scrollWidth-8)};
+ L.onclick=()=>n.scrollBy({left:-240,behavior:'smooth'});R.onclick=()=>n.scrollBy({left:240,behavior:'smooth'});
+ n.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);setTimeout(upd,300);window._catUpd=upd})();
 function renderCats(){
  $('cats').innerHTML=`<button class="cat ${cat==='novedades'&&!$('q').value.trim()?'on':''}" data-c="novedades">★ Novedades</button>`+CATS.map(c=>`<button class="cat ${c.id===cat&&!$('q').value.trim()?'on':''}" data-c="${c.id}">${esc(c.n)} <span style="opacity:.6">${P.filter(p=>p.cat===c.id).length}</span></button>`).join('');
  const brands=[...new Set(P.filter(p=>p.cat===cat).map(p=>p.mar))];
