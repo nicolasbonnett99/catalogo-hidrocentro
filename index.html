@@ -16,7 +16,8 @@ button{font-family:inherit;cursor:pointer}
 header{background:var(--azul);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .hwrap{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
 .logo{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.3px;font-size:17px;white-space:nowrap}
-.logo small{display:block;font-weight:500;font-size:11px;opacity:.75;letter-spacing:1.5px}
+.logo small{display:block;font-weight:700;font-size:11px;opacity:.9;letter-spacing:1.5px;line-height:1.25}
+.lgbox{background:#fff;border-radius:9px;padding:5px 9px;display:flex;align-items:center}.lgbox img{display:block}.lgicon{display:none!important}
 .search{flex:1;position:relative}
 .search input{width:100%;border:0;border-radius:10px;padding:11px 12px 11px 38px;font-size:15px;font-family:inherit}
 .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.5}
@@ -91,7 +92,12 @@ main{max-width:1180px;margin:0 auto;padding:6px 16px 120px}
 .wa{display:block;text-align:center;background:#25d366;color:#fff;font-weight:800;border-radius:11px;padding:14px;text-decoration:none;font-size:15px;margin-top:10px}
 .ases{font-size:13px;font-weight:700;color:#1a3d7c;margin-top:12px}
 .wa2{display:flex;gap:8px}.wa2 .wa{flex:1;margin-top:8px;font-size:14px;padding:12px 6px}
-.grpbar{background:#e8f8ee;color:#145a32;font-size:13px;text-align:center;padding:7px 10px;font-weight:600}
+.grpbar{background:linear-gradient(90deg,var(--azul),var(--azul2));color:#fff;text-align:center;padding:14px 12px;border-bottom:4px solid var(--naranja)}
+.grpbar .hi{display:block;font-size:24px;font-weight:800;letter-spacing:.2px}
+.grpbar .hi b{color:var(--naranja)}
+.grpbar .sub{display:block;font-size:14px;margin-top:4px;opacity:.95}
+.grpbar .sub b{background:var(--rojo);color:#fff;border-radius:6px;padding:1px 7px;font-weight:700}
+@media (max-width:640px){.grpbar .hi{font-size:20px}.grpbar .sub{font-size:13px}}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#145a32;color:#fff;padding:12px 16px;border-radius:10px;font-weight:700;z-index:90;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:90vw;text-align:center}
 .note{font-size:11.5px;color:var(--gris);margin-top:8px;line-height:1.4}
 /* modal */
@@ -132,6 +138,7 @@ footer a{color:#fff}
 .proto{background:#111827;color:#fbbf24;font-size:12px;text-align:center;padding:6px}
 @media (max-width:640px){
  .logo span.full{display:none}
+ .lgfull{display:none!important}.lgicon{display:block!important}.lgbox{padding:3px}
  .cartbtn .lbl{display:none}
  .grid{grid-template-columns:1fr 1fr;gap:10px}
  .img{height:100px}.img svg{width:46px;height:46px}
@@ -147,12 +154,12 @@ footer a{color:#fff}
 </head>
 <body>
 <div class="proto">Lista de precios 2027 · exclusiva para distribuidores · 551 productos con fotos y fichas técnicas<span id="visitas" style="display:none"> · 👁 <b id="vn"></b> visitas</span></div>
-<div class="promo">🎁 Descuento por volumen: +5% en compras &gt; US$ 500 · +10% en compras &gt; US$ 3,000</div>
+<div class="promo">🎁 Descuento por volumen: +5% en compras &gt; US$ 500 · +10% en compras &gt; US$ 3,000 · <span style="font-weight:500;opacity:.85">Aplican términos y condiciones</span></div>
 <header>
  <div class="hwrap">
   <div class="logo">
-   <svg width="30" height="30" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M12 5c2.5 3.2 4 5.4 4 7.4A4 4 0 0 1 8 12.4C8 10.4 9.5 8.2 12 5z" fill="#1565c0"/></svg>
-   <div><span class="full">HIDROCENTRO</span><span class="full"><small>LIMA · CATÁLOGO 2027</small></span></div>
+   <span class="lgbox"><img class="lgfull" src="img/logo-hidrocentro.webp" alt="Hidrocentro Lima" width="177" height="36"><img class="lgicon" src="img/logo-icono.webp" alt="Hidrocentro Lima" width="34" height="34"></span>
+   <span class="full"><small>CATÁLOGO<br>2027</small></span>
   </div>
   <div class="search">
    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -310,7 +317,7 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 function copyOrder(t){let ok=false;try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e){}
  try{if(navigator.clipboard)navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}
  toast(ok?'Pedido copiado ✅ Pégalo en tu grupo y envíalo':'Abre tu grupo y pega el pedido (mantén presionado → Pegar)')}
-(function(){if(!GRP)return;const b=document.createElement('div');b.className='grpbar';b.textContent=(DIST?`Hola ${DIST} 👋 · `:'')+'Tus pedidos van a tu grupo de atención Hidrocentro';const pr=document.querySelector('.proto');if(pr)pr.after(b)})();
+(function(){if(!GRP)return;const b=document.createElement('div');b.className='grpbar';const hi=document.createElement('span');hi.className='hi';hi.append('¡Hola');if(DIST){hi.append(', ');const n=document.createElement('b');n.textContent=DIST;hi.append(n)}hi.append('! 👋 Bienvenido a tu lista de precios 2027');const sb=document.createElement('span');sb.className='sub';sb.append('Arma tu pedido y envíalo directo a tu ');const g=document.createElement('b');g.textContent='grupo de atención';sb.append(g,' 💬 Hidrocentro Lima te atiende con todo el equipo');b.append(hi,sb);const pr=document.querySelector('.proto');if(pr)pr.after(b)})();
 function renderCart(){
  const ents=Object.entries(cart).filter(([,q])=>q>0);
  const n=ents.reduce((s,[,q])=>s+q,0);
