@@ -154,7 +154,7 @@ footer{background:var(--azul);color:#cfe0f5;font-size:13px;padding:20px 16px;tex
 <script>
 // ===== DATOS DEL RANKING (los actualiza la tarea de los lunes) =====
 // Sin nombres: cada fila se identifica por el hash SHA-256 del código personal del distribuidor.
-const RANK={demo:true,updated:"lunes 22/12 (demo)",rows:[{k:"dd7d1be5a237134ce0d21c869234cbe0f46bd5f4c047933befd1152684189776",pos:2,pts:24900,jz:3800,prevPts:31800},{k:"48d84d8030e6b4209e3d62f58c059d7403c33d38957da7c84a94426b6cc04a9a",pos:4,pts:18450,jz:6120,prevPts:20760}]};
+const RANK={updated:null,rows:[]};
 // rows: {k:"<sha256 del código>", pos:4, pts:18450, jz:6120, prevPts:20760}
 const QS=new URLSearchParams(location.search);
 const DIST=(QS.get('d')||'').replace(/[<>"'&`]/g,'').trim().slice(0,60);
