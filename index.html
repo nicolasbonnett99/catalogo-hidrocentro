@@ -178,6 +178,8 @@ main{max-width:1180px;margin:0 auto;padding:6px 16px 120px}
 .tile img{width:100%;height:100%;object-fit:cover;display:block}
 .tile .play{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:4px 8px}
 .tile.vid:hover img{transform:scale(1.03);transition:transform .2s}
+.ncard.fill:not(.wide) .strip{overflow:hidden}.ncard.fill:not(.wide) .tile{height:auto;flex:var(--g) 1 0;min-width:0}
+@media (min-width:641px){.ncard.wide{grid-column:1/-1}.ncard.fill .strip{overflow:hidden}.ncard.fill .tile{height:auto;flex:var(--g) 1 0;min-width:0}}
 @media (max-width:640px){.nwrap{grid-template-columns:1fr}.tile{height:210px}}
 footer{background:var(--azul);color:#cfe0f5;font-size:13px;padding:22px 16px;text-align:center;line-height:1.8}
 footer a{color:#fff}
@@ -316,20 +318,20 @@ const IG='https://www.instagram.com/';
 const V=(f,p)=>({f,w:9,h:16,ig:IG+p,v:1}), F=(f,w,h)=>({f,w,h});
 const NEWS=[
  {t:'¡Llegó nuestro contenedor Jacuzzi y el restock de P.S. Technology!',d:'Nueva mercadería de bombas y filtros Jacuzzi (series F, A, B y TP) y de la línea P.S. Mira los videos de la llegada.',m:[V('nov-v-dfdvmztezzl.webp','p/DfDvMzTEZZL/'),V('nov-v-dd4r-4hjdwh.webp','reel/Dd4r-4hJdWH/'),F('nov-p-restock.webp',4,5)],btn:[['Ver bombas','bombas'],['Ver filtros','filtros']]},
- {t:'Bombas de calor P.S. Technology',d:'Temperá tu piscina todo el año: alta eficiencia energética, controles digitales y durabilidad garantizada.',m:[F('nov-p-calor.webp',4,5)],btn:[['Ver bombas de calor','calentadores']]},
- {t:'Visitamos la Expo Lazer 2026 y la fábrica de Jacuzzi',d:'Vilma, Pamela y Nicolás viajaron a la feria y a la fábrica de Jacuzzi en busca de una mejor cooperación y nivel de servicio.',m:[V('nov-v-dcj5lwokyac.webp','p/Dcj5lWOkYAC/'),V('nov-v-dcmlv-ogrrl.webp','p/Dcmlv_ogrRL/')]},
+ {t:'Bombas de calor P.S. Technology',d:'Tempera tu piscina todo el año: aprovechan el calor del aire para mantener el agua a una temperatura confortable, con alta eficiencia energética, controles digitales y modelos horizontal y vertical. Mira nuestras instalaciones y el proyecto de Pachacámac.',m:[F('nov-p-calor.webp',4,5),F('nov-p-calor-instal.webp',720,1263),V('nov-v-denmpgecnyz.webp','reel/DeNmPgECNyZ/'),V('nov-v-deib32eihna.webp','reel/DeIb32eihNa/'),V('nov-v-dzjky0sjqvl.webp','reel/DZJKY0SjqVl/')],btn:[['Ver bombas de calor','calentadores']],fill:1,wide:1},
+ {t:'Visitamos la Expo Lazer 2026 y la fábrica de Jacuzzi',d:'Vilma, Pamela y Nicolás viajaron a la feria y a la fábrica de Jacuzzi en busca de una mejor cooperación y nivel de servicio.',m:[V('nov-v-dcj5lwokyac.webp','p/Dcj5lWOkYAC/'),V('nov-v-dcmlv-ogrrl.webp','p/Dcmlv_ogrRL/')],fill:1},
  {t:'Hidrocentro Lima en la Expo Deco 2026',d:'Implementación del stand, entrevistas, charla técnica y el día 4 de la feria.',m:[V('nov-v-dc4eo7lpfe1.webp','p/Dc4eO7lpFe1/'),V('nov-v-ddkyvxmjhez.webp','p/DdKYvXMJheZ/'),V('nov-v-ddmrlfujucv.webp','p/DdMrlfUJucV/'),V('nov-v-ddrphihrb8c.webp','p/DdRPHiHRB8C/')]},
  {t:'Llegaron las boquillas de bronce y acero inox para piletas ⛲',d:'Más de 150 modelos para fuentes y piletas, de ½" a 4", en bronce, bronce cromado y acero inoxidable 304.',m:[F('nov-p-boq1.webp',16,9),F('nov-p-boq2.webp',4,3)],btn:[['Ver boquillas','boquillas']]},
  {t:'¡Ya están en stock! Bombas sumergibles y sistemas hidroneumáticos 🏡',d:'Sumergibles para drenaje, automáticos de nivel y equipos hidroneumáticos con tanque de 24 L.',m:[F('nov-p-hidro.webp',7,5),F('nov-p-float.webp',1,1)],btn:[['Ver sumergibles','sumergibles'],['Ver hidroneumáticos','hidroneumatico']]},
  {t:'Hidrocentro Lima en Expo Yo Constructor y Expodeco 2025',d:'Gracias a todos los que nos visitaron en nuestro stand.',m:[F('nov-p-yc1.webp',4,5),F('nov-p-yc2.webp',4,5),F('nov-p-yc3.webp',16,9),F('nov-p-yc4.webp',16,9)]}
 ];
 function renderNovedades(){
- const tile=x=>{const st=`aspect-ratio:${x.w}/${x.h}`;const im=`<img src="img/${x.f}" alt="" loading="lazy">`;
+ const tile=x=>{const st=`aspect-ratio:${x.w}/${x.h};--g:${(x.w/x.h).toFixed(4)}`;const im=`<img src="img/${x.f}" alt="" loading="lazy">`;
   return x.ig?`<a class="tile${x.v?' vid':''}" style="${st}" href="${x.ig}" target="_blank" rel="noopener" aria-label="Ver video en Instagram">${im}<span class="play">▶</span></a>`:`<div class="tile" style="${st}">${im}</div>`};
  const nc=n=>{
   const btns=(n.btn||[]).map(([l,c])=>`<button class="nbtn" data-c="${c}">${esc(l)} →</button>`).join('');
   const vids=n.m.filter(x=>x.v).length;
-  return `<article class="ncard"><div class="nhead"><h3>${esc(n.t)}</h3><p>${esc(n.d)}</p>${btns||vids?`<div class="nacts">${btns}${vids?`<span class="nhint">▶ Toca un video para verlo en Instagram</span>`:''}</div>`:''}</div><div class="strip">${n.m.map(tile).join('')}</div></article>`;
+  return `<article class="ncard${n.fill?' fill':''}${n.wide?' wide':''}"><div class="nhead"><h3>${esc(n.t)}</h3><p>${esc(n.d)}</p>${btns||vids?`<div class="nacts">${btns}${vids?`<span class="nhint">▶ Toca un video para verlo en Instagram</span>`:''}</div>`:''}</div><div class="strip">${n.m.map(tile).join('')}</div></article>`;
  };
  const SOC=[['Instagram','https://www.instagram.com/hidrocentrolima/','#E1306C','<path d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2zm0 4.9a4.9 4.9 0 100 9.8 4.9 4.9 0 000-9.8zm0 8.1a3.2 3.2 0 110-6.4 3.2 3.2 0 010 6.4zm5.1-9.4a1.1 1.1 0 100 2.3 1.1 1.1 0 000-2.3z"/>'],
   ['Facebook','https://www.facebook.com/hidrocentrolima','#1877F2','<path d="M22 12a10 10 0 10-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0022 12z"/>'],
