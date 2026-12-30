@@ -290,14 +290,14 @@ const DK=["03ce363c3e7f0a0bb06ad3e2", "0be653a674e7fd94af38d39e", "1e96fce61742d
 let DESC=0;
 const r2=n=>Math.round(n*100)/100;
 const capped=p=>p.cur==='PEN'||(p.cat==='calentadores'&&/bombas de calor/i.test(p.sub||''));
-function calc(){const o={lista:{USD:0,PEN:0},d1:{USD:0,PEN:0},vb:0,vu:0,cap:false};
+function calc(){const o={lista:{USD:0,PEN:0},d1:{USD:0,PEN:0},vb:0,vu:0,mx:0,cap:false};
  for(const[m,q]of Object.entries(cart)){const p=byMod(m);if(!p||q<=0)continue;const l=p.pr*q,c=capped(p),r=c?Math.min(DESC,20):DESC;
-  o.lista[p.cur]+=l;o.d1[p.cur]+=l*r/100;if(c&&DESC>20)o.cap=true;if(!c&&p.cur==='USD'){o.vb+=l*(1-r/100);o.vu+=q}}
- o.sub={USD:o.lista.USD-o.d1.USD,PEN:o.lista.PEN-o.d1.PEN};o.vr=o.vu<2?0:(o.vb>3000?10:(o.vb>500?5:0));o.vol=o.vb*o.vr/100;
+  o.lista[p.cur]+=l;o.d1[p.cur]+=l*r/100;if(c&&DESC>20)o.cap=true;if(!c&&p.cur==='USD'){o.vb+=l*(1-r/100);o.vu+=q;o.mx=Math.max(o.mx,p.pr*(1-r/100))}}
+ o.sub={USD:o.lista.USD-o.d1.USD,PEN:o.lista.PEN-o.d1.PEN};o.rest=o.vb-o.mx;o.ok=o.rest>=300;o.vr=!o.ok?0:(o.vb>3000?10:(o.vb>500?5:0));o.vol=o.vb*o.vr/100;
  o.pagar={USD:r2(o.sub.USD-o.vol),PEN:r2(o.sub.PEN)};return o}
 function volNote(k,short){const b=k.vb;if(!b)return '';
- if(k.vu<2&&b>500)return short?'Agrega 1 producto más para activar el +5% por volumen.':'Agrega <b>1 producto más</b> para activar el descuento adicional por volumen (mínimo 2 unidades; no cuentan bombas de calor ni mosaico).';
- if(b<=500)return short?`Te faltan <b>${fmt(r2(500-b))}</b> para +5% por volumen.`:`Te faltan <b>${fmt(r2(500-b))}</b> para el descuento adicional por volumen (pedidos &gt; US$ 500, mínimo 2 unidades; no cuentan bombas de calor ni mosaico).`;
+ if(!k.ok&&b>500)return short?`Sin contar tu producto más caro, el resto de tu pedido debe sumar US$ 300 para activar el volumen: te faltan <b>${fmt(r2(300-k.rest))}</b>.`:`Para activar el descuento adicional por volumen, el resto de tu pedido (sin contar tu producto más caro) debe sumar al menos US$ 300: te faltan <b>${fmt(r2(300-k.rest))}</b>. No cuentan bombas de calor ni mosaico.`;
+ if(b<=500)return short?`Te faltan <b>${fmt(r2(500-b))}</b> para +5% por volumen.`:`Te faltan <b>${fmt(r2(500-b))}</b> para el descuento adicional por volumen (pedidos &gt; US$ 500; sin contar tu producto más caro, el resto debe sumar US$ 300; no cuentan bombas de calor ni mosaico).`;
  if(b<=3000)return short?`Te faltan <b>${fmt(r2(3000-b))}</b> para +10% por volumen.`:`Te faltan <b>${fmt(r2(3000-b))}</b> para el mayor descuento por volumen (pedidos &gt; US$ 3,000; no cuentan bombas de calor ni mosaico).`;
  return short?'¡Ya tienes el mayor descuento por volumen! 🎉':''}
 async function initDesc(){try{if(!CODE||!window.crypto||!crypto.subtle)return;for(const d of[30,25]){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(CODE+'|'+d));const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,24);if(DK.includes(h)){DESC=d;break}}if(DESC){renderCart()}}catch(e){}}
