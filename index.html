@@ -132,6 +132,9 @@ main{max-width:1180px;margin:0 auto;padding:6px 16px 120px}
 .sum{padding:14px 16px;border-top:1px solid var(--borde);font-size:14px}
 .row{display:flex;justify-content:space-between;padding:3px 0}
 .row.tot{font-size:19px;font-weight:800;color:var(--azul);padding-top:8px}
+.row.dsc{color:#0a7a3d;font-weight:600}
+.row span:last-child{white-space:nowrap;padding-left:10px}
+.igvn{text-align:right;font-size:11.5px;color:var(--gris)}
 .nudge{background:#fff7e8;border:1px solid #fde1b0;border-radius:9px;padding:9px 11px;font-size:13px;margin:8px 0;color:#7a4a00}
 .wa{display:block;text-align:center;background:#25d366;color:#fff;font-weight:800;border-radius:11px;padding:14px;text-decoration:none;font-size:15px;margin-top:10px}
 .ases{font-size:13px;font-weight:700;color:#1a3d7c;margin-top:12px}
@@ -282,6 +285,17 @@ const QS=new URLSearchParams(location.search);
 const GRP=(QS.get('g')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,40);
 const DIST=(QS.get('d')||'').replace(/[<>"'&`]/g,'').trim().slice(0,60);
 let LASTMSG='';
+const CODE=(QS.get('c')||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,12);
+const DK=["03ce363c3e7f0a0bb06ad3e2", "0be653a674e7fd94af38d39e", "1e96fce61742de05742b43b2", "2c1b5fc263b1205f025c7cf9", "439102ed8f0350e373a6f79a", "463adbe30cccca4946007cbc", "5016fd308fb7a9561a4b283f", "67cc99af68dc8cfa87aa885e", "6bb07702bb0c64404ae6f368", "b63888b40eaf4373ae077e04", "c65d62ce474df1931334b811", "cc364c9f814e8370186cdb0c", "ec6a359af9727c6ee4513463", "f7590992830b5e8d0a3aed42"];
+let DESC=0;
+const r2=n=>Math.round(n*100)/100;
+const capped=p=>p.cur==='PEN'||(p.cat==='calentadores'&&/bombas de calor/i.test(p.sub||''));
+function calc(){const o={lista:{USD:0,PEN:0},d1:{USD:0,PEN:0},vb:0,cap:false};
+ for(const[m,q]of Object.entries(cart)){const p=byMod(m);if(!p||q<=0)continue;const l=p.pr*q,c=capped(p),r=c?Math.min(DESC,20):DESC;
+  o.lista[p.cur]+=l;o.d1[p.cur]+=l*r/100;if(c&&DESC>20)o.cap=true;if(!c&&p.cur==='USD')o.vb+=l*(1-r/100)}
+ o.sub={USD:o.lista.USD-o.d1.USD,PEN:o.lista.PEN-o.d1.PEN};o.vr=o.sub.USD>3000?10:(o.sub.USD>500?5:0);o.vol=o.vb*o.vr/100;
+ o.pagar={USD:r2(o.sub.USD-o.vol),PEN:r2(o.sub.PEN)};return o}
+async function initDesc(){try{if(!CODE||!window.crypto||!crypto.subtle)return;for(const d of[30,25]){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(CODE+'|'+d));const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,24);if(DK.includes(h)){DESC=d;break}}if(DESC){renderCart()}}catch(e){}}
 const S='fill="none" stroke="currentColor" stroke-width="1.6"';
 const ICON={
  bomba:`<svg viewBox="0 0 24 24" ${S}><circle cx="9" cy="13" r="5"/><circle cx="9" cy="13" r="1.6"/><path d="M14 11h5v4h-5M3 19h14M17 9V6h3"/></svg>`,
@@ -353,8 +367,9 @@ function renderNovedades(){
  n.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);setTimeout(upd,300);window._catUpd=upd})();
 (function(){const w=$('sidepromo'),t=$('spTab'),x=$('spX');if(!w)return;t.onclick=()=>{w.classList.add('open');t.setAttribute('aria-expanded','true')};x.onclick=()=>{w.classList.remove('open');t.setAttribute('aria-expanded','false')}})();
 function renderSide(){const c=$('rsCnt');if(!c)return;const n=Object.values(cart).reduce((s,q)=>s+q,0),t=totals();
- c.textContent=n+(n===1?' producto':' productos');$('rsTot').textContent=t.USD?fmt(t.USD):(t.PEN?money(t.PEN,'PEN'):'US$ 0');
- $('rsNote').innerHTML=!n?'Agrega productos para armar tu pedido.':(t.USD<=500?`Te faltan <b>${fmt(500.01-t.USD)}</b> para +5% por volumen.`:(t.USD<=3000?`Te faltan <b>${fmt(3000.01-t.USD)}</b> para +10% por volumen.`:'¡Ya tienes el mayor descuento por volumen! 🎉'))}
+ const k=DESC?calc():null,bv=k?k.sub.USD:t.USD;
+ c.textContent=n+(n===1?' producto':' productos');$('rsTot').textContent=k?(k.pagar.USD?fmt(k.pagar.USD):(k.pagar.PEN?money(k.pagar.PEN,'PEN'):'US$ 0')):(t.USD?fmt(t.USD):(t.PEN?money(t.PEN,'PEN'):'US$ 0'));
+ $('rsNote').innerHTML=!n?'Agrega productos para armar tu pedido.':((k?`Total a pagar con tu ${DESC}% de descuento. `:'')+(bv<=500?`Te faltan <b>${fmt(r2(500-bv))}</b> para +5% por volumen.`:(bv<=3000?`Te faltan <b>${fmt(r2(3000-bv))}</b> para +10% por volumen.`:'¡Ya tienes el mayor descuento por volumen! 🎉')))}
 (function(){const b=$('rsBtn');if(b)b.onclick=()=>$('openCart').click();const r=$('rsCon');if(!r)return;
  r.innerHTML=GRP?`<b class="rt">💬 Tu grupo de atención</b><a href="https://chat.whatsapp.com/${GRP}" target="_blank" rel="noopener">Abrir mi grupo en WhatsApp</a><small>Ventas, logística, técnico y facturación en un solo chat.</small>`
  :`<b class="rt">💬 ¿Dudas? Escríbenos</b>${ASES.map(a=>`<a href="https://wa.me/${a.wa}" target="_blank" rel="noopener">${a.n} · ${a.t}</a>`).join('')}<small>Asesoras de distribuidores · Hidrocentro Lima</small>`})();
@@ -421,14 +436,24 @@ function renderCart(){
  $('items').innerHTML=ents.map(([m,q])=>{const p=byMod(m);
   return `<div class="it"><div class="t"><b>${esc(p.mod)}</b>${esc(p.nom)}<br><span>${money(p.pr,p.cur)} ${p.cur==='PEN'?'por m²':'c/u'}${p.st===2?' · consultar stock':''}</span></div>
   <div class="q"><button data-m="${esc(m)}" data-d="-1">−</button><span>${q}</span><button data-m="${esc(m)}" data-d="1">+</button></div><div class="sub">${money(p.pr*q,p.cur)}</div></div>`}).join('');
+ const K=DESC?calc():null,BV=K?K.sub.USD:t.USD;
  let nudge='';
- if(t.USD>0&&t.USD<=500)nudge=`Te faltan <b>${fmt(500.01-t.USD)}</b> para el descuento adicional por volumen (pedidos &gt; US$ 500).`;
- else if(t.USD>500&&t.USD<=3000)nudge=`Te faltan <b>${fmt(3000.01-t.USD)}</b> para el mayor descuento por volumen (pedidos &gt; US$ 3,000).`;
+ if(BV>0&&BV<=500)nudge=`Te faltan <b>${fmt(r2(500-BV))}</b> para el descuento adicional por volumen (pedidos &gt; US$ 500).`;
+ else if(BV>500&&BV<=3000)nudge=`Te faltan <b>${fmt(r2(3000-BV))}</b> para el mayor descuento por volumen (pedidos &gt; US$ 3,000).`;
  const lines=ents.map(([m,q])=>{const p=byMod(m);return `• ${q}${p.cur==='PEN'?' m²':''} × ${p.mod} — ${p.nom} (${money(p.pr,p.cur)} ${p.cur==='PEN'?'por m²':'c/u'})`}).join('\n');
  const tot=[t.USD?`${fmt(t.USD)}`:'',t.PEN?`${money(t.PEN,'PEN')} (mosaico)`:''].filter(Boolean).join(' + ');
- const msg=`${GRP&&DIST?`Pedido de: ${DIST}\n\n`:''}Hola Hidrocentro, quiero hacer este pedido (lista de precios 2027):\n\n${lines}\n\nTotal a precio de lista: ${tot}\n\nEmpresa / RUC: \nEntrega: recojo en tienda / envío a `;
- $('sum').innerHTML=`${t.USD?`<div class="row tot"><span>Total a precio de lista</span><span>${fmt(t.USD)}</span></div>`:''}
- ${t.PEN?`<div class="row ${t.USD?'':'tot'}"><span>Mosaico (en soles)</span><span>${money(t.PEN,'PEN')}</span></div>`:''}
+ let det='';
+ if(K){const L=[];L.push(`Total a precio de lista (referencial): ${tot}`);
+  if(K.d1.USD)L.push(`Descuento distribuidor ${DESC}%${K.cap?' (bombas de calor: 20%)':''}: −${fmt(r2(K.d1.USD))}`);
+  if(K.d1.PEN)L.push(`Descuento mosaico ${Math.min(DESC,20)}%: −${money(r2(K.d1.PEN),'PEN')}`);
+  if(K.vr)L.push(`Descuento adicional por volumen ${K.vr}%: −${fmt(r2(K.vol))}`);
+  L.push(`TOTAL A PAGAR: ${[K.pagar.USD?fmt(K.pagar.USD):'',K.pagar.PEN?money(K.pagar.PEN,'PEN')+' (mosaico)':''].filter(Boolean).join(' + ')} (incluye IGV)`);det=L.join('\n')}
+ else det=`Total a precio de lista: ${tot}`;
+ const msg=`${GRP&&DIST?`Pedido de: ${DIST}\n\n`:''}Hola Hidrocentro, quiero hacer este pedido (lista de precios 2027):\n\n${lines}\n\n${det}\n\nEmpresa / RUC: \nEntrega: recojo en tienda / envío a `;
+ const SUMH=K?`${t.USD?`<div class="row"><span>Total a precio de lista <small>(referencial)</small></span><span>${fmt(t.USD)}</span></div>`:''}${t.PEN?`<div class="row"><span>Mosaico a precio de lista</span><span>${money(t.PEN,'PEN')}</span></div>`:''}${K.d1.USD?`<div class="row dsc"><span>Descuento distribuidor ${DESC}%${K.cap?' <small>(bombas de calor 20%)</small>':''}</span><span>−${fmt(r2(K.d1.USD))}</span></div>`:''}${K.d1.PEN?`<div class="row dsc"><span>Descuento mosaico ${Math.min(DESC,20)}%</span><span>−${money(r2(K.d1.PEN),'PEN')}</span></div>`:''}${K.vr?`<div class="row dsc"><span>Descuento adicional por volumen ${K.vr}%</span><span>−${fmt(r2(K.vol))}</span></div>`:''}<div class="row tot"><span>Total a pagar</span><span>${[K.pagar.USD?fmt(K.pagar.USD):'',K.pagar.PEN?money(K.pagar.PEN,'PEN'):''].filter(Boolean).join(' + ')}</span></div><div class="igvn">Incluye IGV</div>`
+ :`${t.USD?`<div class="row tot"><span>Total a precio de lista</span><span>${fmt(t.USD)}</span></div>`:''}
+ ${t.PEN?`<div class="row ${t.USD?'':'tot'}"><span>Mosaico (en soles)</span><span>${money(t.PEN,'PEN')}</span></div>`:''}`;
+ $('sum').innerHTML=`${SUMH}
  ${nudge?`<div class="nudge">${nudge}</div>`:''}
  <div class="nudge" style="background:#eef4ff;color:#1a3d7c">Confirma disponibilidad al enviar tu pedido.</div>
  ${GRP?`<a class="wa" id="grpBtn" target="_blank" rel="noopener" href="https://chat.whatsapp.com/${GRP}">Enviar a mi grupo de atención</a>
@@ -439,6 +464,7 @@ function renderCart(){
  const gb=$('grpBtn');if(gb)gb.onclick=()=>copyOrder(LASTMSG);
 }
 function all(){renderCats();renderGrid();renderCart()}
+initDesc();
 function change(m,d){cart[m]=Math.max(0,(cart[m]||0)+d);if(!cart[m])delete cart[m];save();renderGrid();renderCart()}
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-m]');if(b){change(b.dataset.m,+b.dataset.d);return}
